@@ -49,6 +49,9 @@ function hideWatchedChanged(event) {
                 toggle.classList.remove("subs-btn-hide-watched-unchecked");
                 toggle.classList.add("subs-btn-hide-watched-checked");
             }
+            if (settings["settings.hide.older"] || settings["settings.hide.without.timestamp"]) {
+                rejudgeAgeCards();
+            }
             removeWatchedAndAddButton();
         }
     } catch (e) {
@@ -87,6 +90,11 @@ function markAllAsWatched(event) {
         if (isPlaylistSection(item) || isOnInactivePage(item)) continue;
         let vid = new SubscriptionVideo(item);
         if (!vid.videoId) continue;
+        // A newly rendered card may not have reached the periodic age scan yet.
+        if ((settings["settings.hide.older"] || settings["settings.hide.without.timestamp"])
+                && ageHideReason(item) !== null) {
+            continue;
+        }
         let entry = batch.get(vid.videoId);
         if (entry) {
             // another card of a video this batch just marked
@@ -206,7 +214,10 @@ function onFeedMutations(records) {
                 continue;
             }
             if (record.type === "attributes") {
-                // a link that leads to another video now
+                // A new link, or a late publication label on a card the scan no longer sees.
+                if (record.attributeName === "aria-label" && !target.closest("." + HIDDEN_CLASS)) {
+                    continue;
+                }
                 let card = target.closest(cardQuery);
                 if (card) {
                     cards.add(card);
@@ -299,6 +310,7 @@ async function initSubs() {
         return;
     }
 
+    feedAgeCutoff = null;
     if (hideWatched == null || !settings["settings.hide.watched.keep.state"]) {
         hideWatched = settings["settings.hide.watched.default"];
     }
@@ -356,7 +368,11 @@ async function initSubs() {
     feedObserver = new MutationObserver(onFeedMutations);
     // href: YouTube can put another video in a card by changing only its links. Text: it can write a
     // duration into a badge that is already there (hidden cards only, see onFeedMutations).
-    feedObserver.observe(document.body, {childList: true, subtree: true, attributes: true, attributeFilter: ["href"], characterData: true});
+    let attributeFilter = ["href"];
+    if (settings["settings.hide.older"] || settings["settings.hide.without.timestamp"]) {
+        attributeFilter.push("aria-label");
+    }
+    feedObserver.observe(document.body, {childList: true, subtree: true, attributes: true, attributeFilter, characterData: true});
 
     removeWatchedAndAddButton();
 
@@ -374,6 +390,9 @@ watchHistoryReloadedCallbacks.push(function () {
         // not on a page being left: its hidden cards stay hidden until the next page is there
         if (feedObserver && !navigatingAway) {
             showNoLongerWatchedCards();
+            if (settings["settings.hide.older"] || settings["settings.hide.without.timestamp"]) {
+                rejudgeAgeCards();
+            }
         }
     } catch (e) {
         logError(e);

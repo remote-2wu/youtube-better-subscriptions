@@ -4,7 +4,7 @@
 
 // Rows in the order hideReason() checks the rules
 const HIDE_REASON_ORDER = ["watched", "shorts", "duration-shorter", "duration-longer", "title-pattern",
-    "collab", "premiere", "live", "members-only"];
+    "collab", "premiere", "live", "members-only", "older", "no-timestamp"];
 
 // Promise-based extension API: Firefox's browser.*, Chrome's chrome.* (promises in MV3)
 const popupApi = typeof browser !== "undefined" ? browser : chrome;

@@ -54,6 +54,16 @@ describe('toolbar popup', () => {
             expect(view.hideWatched).toBe(true);
         });
 
+        test('age counts follow the existing reasons and use localized labels', () => {
+            const view = popup.buildPageView({
+                pageKind: 'feed', total: 6, counts: { 'no-timestamp': 2, older: 3, watched: 1 },
+            }, true);
+            expect(view.rows.map(r => [r.label, r.count])).toEqual([
+                ['Watched', 1], ['Hide older videos', 3], ['Hide videos without a timestamp', 2],
+            ]);
+            expect(view.total).toBe(6);
+        });
+
         test('a filtered feed with nothing hidden says so and keeps the switch', () => {
             const view = popup.buildPageView({ pageKind: 'feed', hideWatched: false, counts: {}, total: 0 }, true);
             expect(view.message).toBe('Nothing hidden on this page right now.');

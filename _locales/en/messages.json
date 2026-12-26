@@ -1470,5 +1470,41 @@
         "example": "2"
       }
     }
+  },
+  "settings_ageTitle": {
+    "message": "Hide older videos",
+    "description": "Publication age filter in settings"
+  },
+  "settings_ageDesc": {
+    "message": "Show videos newer than the selected age. Today means less than 24 hours.",
+    "description": "Publication age filter in settings"
+  },
+  "settings_noTimestampTitle": {
+    "message": "Hide videos without a timestamp",
+    "description": "Publication age filter in settings"
+  },
+  "settings_noTimestampDesc": {
+    "message": "This may hide live streams. Unrecognized dates stay visible.",
+    "description": "Publication age filter in settings"
+  },
+  "settings_age0": {
+    "message": "All",
+    "description": "Publication age option in settings and the feed header"
+  },
+  "settings_age1": {
+    "message": "Today",
+    "description": "Publication age option in settings and the feed header"
+  },
+  "settings_age7": {
+    "message": "1 week",
+    "description": "Publication age option in settings and the feed header"
+  },
+  "settings_age14": {
+    "message": "2 weeks",
+    "description": "Publication age option in settings and the feed header"
+  },
+  "settings_age30": {
+    "message": "1 month",
+    "description": "Publication age option in settings and the feed header"
   }
 }

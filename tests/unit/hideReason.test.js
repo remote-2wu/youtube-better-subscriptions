@@ -149,6 +149,37 @@ describe('Video.hideReason()', () => {
         expect(video.hideReason()).toBe(null);
     });
 
+    test.each([
+        ['plain', { hideWatched: true, stored: true }, 'watched'],
+        ['short', { hideShorts: true }, 'shorts'],
+        ['plain', { shorter: true }, 'duration-shorter'],
+        ['long', { longer: true }, 'duration-longer'],
+        ['plain', { title: true }, 'title-pattern'],
+        ['collab', { hideCollabsUnsubscribed: true, subsPage: true }, 'collab'],
+        ['premiere', { hidePremieres: true }, 'premiere'],
+        ['live', { hideLives: true }, 'live'],
+        ['members', { hideMembersOnly: true }, 'members-only'],
+    ])('%s keeps the existing reason with %j and either age rule', (name, flags, reason) => {
+        const video = makeCard(CARDS[name]);
+        apply(flags);
+        video.isStored = Boolean(flags.stored);
+        context.settings['settings.hide.older'] = true;
+        context.settings['settings.hide.older.cutoff'] = 7;
+        context.settings['settings.hide.without.timestamp'] = true;
+        expect(video.hideReason()).toBe(reason);
+        video.containingDiv.insertAdjacentHTML('beforeend', '<span class="inline-metadata-item">1 week ago</span>');
+        expect(video.hideReason()).toBe(reason);
+    });
+
+    test('a channel exception skips members-only but still applies the age rule', () => {
+        const video = makeCard(CARDS.members);
+        apply({ hideMembersOnly: true, exempt: true });
+        context.settings['settings.hide.older'] = true;
+        context.settings['settings.hide.older.cutoff'] = 7;
+        video.containingDiv.insertAdjacentHTML('beforeend', '<span class="inline-metadata-item">1 week ago</span>');
+        expect(video.hideReason()).toBe('older');
+    });
+
     test('a watched mix is not hidden as watched', () => {
         const video = makeCard(CARDS.mix);
         apply({ hideWatched: true });

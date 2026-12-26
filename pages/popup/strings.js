@@ -9,6 +9,8 @@ const POPUP_STRINGS = Object.freeze({
     totalLabel: msg("popup_totalLabel"),
     countsLabel: msg("popup_countsLabel"),
     reasons: Object.freeze({
+        "older": msg("settings_ageTitle"),
+        "no-timestamp": msg("settings_noTimestampTitle"),
         "watched": msg("popup_reasonWatched"),
         "shorts": msg("popup_reasonShorts"),
         "premiere": msg("popup_reasonPremiere"),

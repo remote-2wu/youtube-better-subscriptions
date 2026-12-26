@@ -147,6 +147,41 @@
 
                         <div class="setting-item">
                             <div class="setting-info">
+                                <span class="setting-title" id="age-title" data-i18n="settings_ageTitle">Hide older videos</span>
+                                <span class="setting-description" id="age-desc" data-i18n="settings_ageDesc">Show videos newer than the selected age. Today means less than 24 hours.</span>
+                            </div>
+                            <div class="setting-controls">
+                                <div class="select-wrapper">
+                                    <select id="settings.hide.older.cutoff" class="select-dropdown" aria-labelledby="age-title" aria-describedby="age-desc">
+                                        <option value="0" data-i18n="settings_age0">All</option>
+                                        <option value="1" data-i18n="settings_age1">Today</option>
+                                        <option value="7" data-i18n="settings_age7">1 week</option>
+                                        <option value="14" data-i18n="settings_age14">2 weeks</option>
+                                        <option value="30" data-i18n="settings_age30">1 month</option>
+                                    </select>
+                                </div>
+                                <label class="toggle">
+                                    <input type="checkbox" id="settings.hide.older" aria-labelledby="age-title" aria-describedby="age-desc">
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <span class="setting-title" id="noTimestamp-title" data-i18n="settings_noTimestampTitle">Hide videos without a timestamp</span>
+                                <span class="setting-description" id="noTimestamp-desc" data-i18n="settings_noTimestampDesc">This may hide live streams. Unrecognized dates stay visible.</span>
+                            </div>
+                            <div class="setting-controls">
+                                <label class="toggle">
+                                    <input type="checkbox" id="settings.hide.without.timestamp" aria-labelledby="noTimestamp-title" aria-describedby="noTimestamp-desc">
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="setting-item">
+                            <div class="setting-info">
                                 <span class="setting-title" id="setting-hide-duration-shorter-title" data-i18n="settings_durationShorterTitle">Hide videos shorter than</span>
                                 <span class="setting-description" id="setting-hide-duration-shorter-desc" data-i18n="settings_durationShorterDesc">Shorts, premieres and live streams are not affected</span>
                             </div>

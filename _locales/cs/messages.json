@@ -1630,5 +1630,41 @@
         "example": "2"
       }
     }
+  },
+  "settings_ageTitle": {
+    "message": "Skrýt starší videa",
+    "description": "Publication age filter in settings"
+  },
+  "settings_ageDesc": {
+    "message": "Zobrazit videa novější než zvolená hranice. Dnes znamená méně než 24 hodin.",
+    "description": "Publication age filter in settings"
+  },
+  "settings_noTimestampTitle": {
+    "message": "Skrýt videa bez času zveřejnění",
+    "description": "Publication age filter in settings"
+  },
+  "settings_noTimestampDesc": {
+    "message": "Může skrýt i živé přenosy. Nerozpoznaná data zůstanou viditelná.",
+    "description": "Publication age filter in settings"
+  },
+  "settings_age0": {
+    "message": "Vše",
+    "description": "Publication age option in settings and the feed header"
+  },
+  "settings_age1": {
+    "message": "Dnes",
+    "description": "Publication age option in settings and the feed header"
+  },
+  "settings_age7": {
+    "message": "1 týden",
+    "description": "Publication age option in settings and the feed header"
+  },
+  "settings_age14": {
+    "message": "2 týdny",
+    "description": "Publication age option in settings and the feed header"
+  },
+  "settings_age30": {
+    "message": "1 měsíc",
+    "description": "Publication age option in settings and the feed header"
   }
 }

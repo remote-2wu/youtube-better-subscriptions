@@ -34,3 +34,15 @@ The interface follows the browser's language unless another one is chosen in Set
 7. Add the language to the Language setting, by its own name (`Français`): `UI_LANGUAGES` in `util.js`, `UI_LANGUAGE_CODES` in `pages/background.js` and an `<option>` in `pages/settings/settings.html`.
 8. Run `npx jest`: it fails on a key English doesn't have, on placeholders that differ from English, on invalid JSON and on a language missing from the setting.
 9. Load the extension unpacked and check it in your language: pick it in Settings > General > Language, or start Chrome with `--lang=<code>` (in Firefox set `intl.locale.requested` to `<code>` in `about:config` and restart).
+
+## Publication age
+
+Adapted from [@tummyslyunopened’s PR #204](https://github.com/OsaSoft/youtube-better-subscriptions/pull/204).
+Enable **Hide older videos** to choose a default and change it temporarily in the feed header.
+Today keeps sub-day labels, weeks count as seven days and a month counts as 30 days.
+All disables the age cutoff. YouTube rounds these labels, so the cutoff is approximate.
+
+The filter reads relative publication times in English, Czech, German and Spanish.
+Unrecognized dates stay visible. The separate missing-timestamp filter hides cards with no date metadata, including some live streams. Other unfamiliar metadata is treated conservatively as a possible date.
+Both filters start off. Older cards retain their space on Subscriptions and collapse elsewhere.
+To prevent loading more videos, use the separate stop-loading button.

@@ -1466,5 +1466,41 @@
         "example": "2"
       }
     }
+  },
+  "settings_ageTitle": {
+    "message": "Ocultar vídeos antiguos",
+    "description": "Publication age filter in settings"
+  },
+  "settings_ageDesc": {
+    "message": "Mostrar vídeos más recientes que el límite elegido. Hoy significa menos de 24 horas.",
+    "description": "Publication age filter in settings"
+  },
+  "settings_noTimestampTitle": {
+    "message": "Ocultar vídeos sin fecha",
+    "description": "Publication age filter in settings"
+  },
+  "settings_noTimestampDesc": {
+    "message": "Puede ocultar emisiones en directo. Las fechas no reconocidas siguen visibles.",
+    "description": "Publication age filter in settings"
+  },
+  "settings_age0": {
+    "message": "Todos",
+    "description": "Publication age option in settings and the feed header"
+  },
+  "settings_age1": {
+    "message": "Hoy",
+    "description": "Publication age option in settings and the feed header"
+  },
+  "settings_age7": {
+    "message": "1 semana",
+    "description": "Publication age option in settings and the feed header"
+  },
+  "settings_age14": {
+    "message": "2 semanas",
+    "description": "Publication age option in settings and the feed header"
+  },
+  "settings_age30": {
+    "message": "1 mes",
+    "description": "Publication age option in settings and the feed header"
   }
 }

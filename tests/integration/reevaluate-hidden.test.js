@@ -656,3 +656,109 @@ test('the scan judges hidden cards again only after YouTube changed them', async
     nextScan();
     expect(ext.rejudgeCard).toHaveBeenCalledTimes(2);
 });
+
+describe('publication age in the feed', () => {
+    function withAge(label) {
+        return feedHTML.split('\n').map(line => line.includes(ONE)
+            ? line.replace('5 hours ago', label).replace('5 hr ago', label)
+            : line).join('\n');
+    }
+
+    test('changing the cutoff rechecks cards without clearing watched or changing the default', async () => {
+        const html = withAge('1 week ago');
+        await start({ html, local: { ['w' + TWO]: 1000 }, 'settings.hide.older': true });
+        const select = document.getElementById(PREFIX + 'age-cutoff');
+        expect(select.value).toBe('7');
+        expect(card(ONE).classList.contains(HIDDEN_CLASS + '-reserved')).toBe(true);
+        expect(card(ONE).style.display).toBe('');
+        expect(ext.getPopupStatus().counts).toEqual({ older: 1, watched: 1 });
+
+        select.value = '0';
+        select.dispatchEvent(new Event('change'));
+        expect(card(ONE).classList.contains(HIDDEN_CLASS + '-reserved')).toBe(false);
+        expect(card(ONE).classList.contains(HIDDEN_CLASS)).toBe(false);
+        expect(isHidden(card(TWO))).toBe(true);
+        expect(readBinding(ext, 'settings')['settings.hide.older.cutoff']).toBe(7);
+
+        select.value = '7';
+        select.dispatchEvent(new Event('change'));
+        expect(card(ONE).dataset.ybsHiddenReason).toBe('older');
+    });
+
+    test('a reused card follows its new date and counts only once when watched', async () => {
+        await start({ html: withAge('1 week ago'), 'settings.hide.older': true });
+        const item = card(ONE);
+        reuse(item, 'newVideo001');
+        const date = item.querySelector('.ytContentMetadataViewModelMetadataTextLastPart');
+        date.textContent = '1 hour ago';
+        date.setAttribute('aria-label', '1 hour ago');
+        await settle();
+        expect(item.classList.contains(HIDDEN_CLASS)).toBe(false);
+        expect(ext.getPopupStatus().total).toBe(0);
+        date.textContent = '14 days ago';
+        date.setAttribute('aria-label', '14 days ago');
+        await settle();
+        expect(ext.getPopupStatus().counts).toEqual({ older: 1 });
+        await changedElsewhere('wnewVideo001');
+        await settle();
+        expect(isHidden(item)).toBe(true);
+        expect(item.classList.contains(HIDDEN_CLASS + '-reserved')).toBe(false);
+        expect(ext.getPopupStatus().counts).toEqual({ watched: 1 });
+        expect(ext.getPopupStatus().total).toBe(1);
+    });
+
+    test('home collapses older cards, and All restores them', async () => {
+        await start({ url: '/', html: withAge('1 month ago'), 'settings.hide.older': true });
+        expect(isHidden(card(ONE))).toBe(true);
+        const select = document.getElementById(PREFIX + 'age-cutoff');
+        select.value = '0';
+        select.dispatchEvent(new Event('change'));
+        expect(card(ONE).classList.contains(HIDDEN_CLASS)).toBe(false);
+    });
+
+    test('changing age leaves Most Relevant hidden and stop/resume independent', async () => {
+        await start({ html: withAge('1 week ago'), 'settings.hide.older': true, 'settings.hide.most.relevant': true });
+        const shelf = card('testCow_004').closest('ytd-rich-section-renderer');
+        const stop = document.getElementById(PREFIX + 'stop-loading-older');
+        stop.click();
+        const select = document.getElementById(PREFIX + 'age-cutoff');
+        select.value = '0';
+        select.dispatchEvent(new Event('change'));
+        expect(shelf.style.display).toBe('none');
+        expect(document.documentElement.hasAttribute(PREFIX + 'stop-loading')).toBe(true);
+        stop.click();
+        expect(document.documentElement.hasAttribute(PREFIX + 'stop-loading')).toBe(false);
+        expect(select.value).toBe('0');
+    });
+
+    test('mark all skips old cards even before the scan and undo respects a new cutoff', async () => {
+        await start({ html: withAge('1 week ago'), 'settings.hide.older': true });
+        const date = card(TWO).querySelector('.ytContentMetadataViewModelMetadataTextLastPart');
+        date.textContent = '2 weeks ago';
+        ext.markAllAsWatched();
+        expect(stored()['w' + ONE]).toBeUndefined();
+        expect(stored()['w' + TWO]).toBeUndefined();
+        expect(stored()['w' + THREE]).toBeTruthy();
+        const select = document.getElementById(PREFIX + 'age-cutoff');
+        select.value = '1';
+        select.dispatchEvent(new Event('change'));
+        card(THREE).querySelector('.ytContentMetadataViewModelMetadataTextLastPart').textContent = '1 day ago';
+        document.getElementById(PREFIX + 'mark-all-undo').click();
+        expect(stored()['w' + THREE]).toBeUndefined();
+        expect(card(THREE).dataset.ybsHiddenReason).toBe('older');
+    });
+
+    test.each(['text', 'aria-label'])('a late timestamp in %s restores a hidden card with hide watched off', async source => {
+        const html = withAge('');
+        await start({ html, hideWatched: false, 'settings.hide.without.timestamp': true });
+        expect(card(ONE).dataset.ybsHiddenReason).toBe('no-timestamp');
+        const date = card(ONE).querySelector('.ytContentMetadataViewModelMetadataTextLastPart');
+        if (source === 'text') {
+            date.textContent = '1 week ago';
+        } else {
+            date.setAttribute('aria-label', '1 week ago');
+        }
+        await settle();
+        expectUnwatched(card(ONE));
+    });
+});

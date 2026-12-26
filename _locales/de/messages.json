@@ -1466,5 +1466,41 @@
         "example": "2"
       }
     }
+  },
+  "settings_ageTitle": {
+    "message": "Ältere Videos ausblenden",
+    "description": "Publication age filter in settings"
+  },
+  "settings_ageDesc": {
+    "message": "Nur neuere Videos anzeigen. Heute bedeutet weniger als 24 Stunden.",
+    "description": "Publication age filter in settings"
+  },
+  "settings_noTimestampTitle": {
+    "message": "Videos ohne Zeitstempel ausblenden",
+    "description": "Publication age filter in settings"
+  },
+  "settings_noTimestampDesc": {
+    "message": "Auch Livestreams können ausgeblendet werden. Unbekannte Datumsformate bleiben sichtbar.",
+    "description": "Publication age filter in settings"
+  },
+  "settings_age0": {
+    "message": "Alle",
+    "description": "Publication age option in settings and the feed header"
+  },
+  "settings_age1": {
+    "message": "Heute",
+    "description": "Publication age option in settings and the feed header"
+  },
+  "settings_age7": {
+    "message": "1 Woche",
+    "description": "Publication age option in settings and the feed header"
+  },
+  "settings_age14": {
+    "message": "2 Wochen",
+    "description": "Publication age option in settings and the feed header"
+  },
+  "settings_age30": {
+    "message": "1 Monat",
+    "description": "Publication age option in settings and the feed header"
   }
 }

@@ -69,6 +69,73 @@ function isVideoRendered(item) {
     return metadata != null && metadata.querySelector("a[href]") != null;
 }
 
+// Relative publication labels, independent of the extension's UI language. Require a
+// past-time marker so a view count, channel name or scheduled premiere isn't an age.
+const AGE_UNITS = [
+    [1 / 86400, /^(seconds?|secs?|sekunden?|segundos?|sekundou|sekundami)$/],
+    [1 / 1440, /^(minutes?|mins?|minuten?|minutos?|minutou|minutami)$/],
+    [1 / 24, /^(hours?|hrs?|stunden?|horas?|hodinou|hodinami)$/],
+    [1, /^(days?|tagen?|tag|días?|dnem|dny)$/],
+    [7, /^(weeks?|wks?|wochen?|semanas?|týdnem|týdny)$/],
+    [30, /^(months?|mos?|monat|monaten|mes|meses|měsícem|měsíci)$/],
+    [365, /^(years?|yrs?|jahr|jahren|años?|rokem|lety)$/]
+];
+
+function publicationDays(label) {
+    let text = (label || "").toLowerCase().replace(/\s+/g, " ").trim();
+    let match = text.match(/(?:^| )(\d+) ([a-z]+) ago$/)
+        || text.match(/(?:^| )(?:vor|hace|před) (\d+|einem|einer|un|una) (\p{L}+)$/u);
+    if (!match) {
+        return null;
+    }
+    let unit = AGE_UNITS.find(([, pattern]) => pattern.test(match[2]));
+    let count = /^\d+$/.test(match[1]) ? Number(match[1]) : 1;
+    return unit ? count * unit[0] : null;
+}
+
+// Ignore linked channel names and known view counts. Other nonempty metadata
+// might be a date in another language or an absolute date. Leave it visible.
+function publicationAge(item) {
+    let nodes = item.querySelectorAll(".ytContentMetadataViewModelMetadataText, " +
+        ".yt-content-metadata-view-model__metadata-text, #metadata-line span, .inline-metadata-item");
+    let missing = true;
+    for (let node of nodes) {
+        if (node.querySelector("a") || node.closest("a")) {
+            continue;
+        }
+        let text = node.textContent.trim();
+        let label = (node.getAttribute("aria-label") || "").trim();
+        let days = publicationDays(text) ?? publicationDays(label);
+        if (days !== null) {
+            return {days, missing: false};
+        }
+        if ((label || text) && !/(?:^|\s)(views?|aufrufe?|visualizaciones|vistas?|zhlédnutí)$/i.test(label || text)) {
+            missing = false;
+        }
+    }
+    return {days: null, missing};
+}
+
+// Header changes last until the next feed initialization, without changing the saved default.
+let feedAgeCutoff = null;
+
+function ageHideReason(item) {
+    if (typeof settings === "undefined" || !settings) {
+        return null;
+    }
+    let cutoff = settings["settings.hide.older"] ? feedAgeCutoff ?? settings["settings.hide.older.cutoff"] : 0;
+    let filterAge = [1, 7, 14, 30].includes(cutoff);
+    let hideMissing = settings["settings.hide.without.timestamp"];
+    if ((!filterAge && !hideMissing) || !isVideoRendered(item)) {
+        return null;
+    }
+    let {days, missing} = publicationAge(item);
+    if (days === null) {
+        return hideMissing && missing ? "no-timestamp" : null;
+    }
+    return filterAge && days >= cutoff ? "older" : null;
+}
+
 function getBadgeDuration(item, badgeTextSelector) {
     // A card can have several badges (e.g. "Members only" before the duration), so check all of them
     for (const badgeText of item.containingDiv.querySelectorAll(badgeTextSelector)) {
@@ -333,7 +400,7 @@ class Video {
 
     // Which rule hides the card, the first that matches, or null when none does (#308: the toolbar
     // popup counts hidden cards by it): "watched", "shorts", "duration-shorter", "duration-longer",
-    // "title-pattern", "collab", "premiere", "live" or "members-only". The exception never
+    // "title-pattern", "collab", "premiere", "live", "members-only", "older" or "no-timestamp". The exception never
     // overrides "Hide watched", Hide Shorts, the duration and title filters or the collab filter.
     hideReason() {
         if (this.hidesAsWatched()) {
@@ -356,7 +423,7 @@ class Video {
         if (channelReason !== null && !this.isFromExemptChannel()) {
             return channelReason;
         }
-        return null;
+        return ageHideReason(this.containingDiv);
     }
 
     // Which of the filters a channel on the exception list skips (premieres, live streams,
@@ -385,7 +452,10 @@ class Video {
         this.containingDiv.dataset.ybsHiddenReason = this.hideReason() || "";
         // the video it was hidden for: YouTube may reuse the card for another one
         this.containingDiv.dataset.ybsHiddenVideo = this.videoId;
-        this.containingDiv.style.display = 'none';
+        // Keep the chronological feed from pulling in ever older batches as cards collapse.
+        let reserveSpace = this.containingDiv.dataset.ybsHiddenReason === "older" && isSubscriptionsPage();
+        this.containingDiv.style.display = reserveSpace ? '' : 'none';
+        this.containingDiv.classList.toggle(HIDDEN_CLASS + "-reserved", reserveSpace);
         this.containingDiv.classList.add(HIDDEN_CLASS);
     }
 

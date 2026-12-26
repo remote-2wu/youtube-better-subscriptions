@@ -771,3 +771,13 @@ html[dark] .subs-layout-warning__link:focus-visible,
 html[dark] .subs-layout-warning__close:focus-visible {
   outline-color: #065fd4;
 }
+
+.osasoft-better-subscriptions_hidden-reserved {
+  visibility: hidden !important;
+}
+
+#osasoft-better-subscriptions_age-cutoff {
+  margin: 0 8px;
+  color: var(--yt-spec-text-primary);
+  background: var(--yt-spec-base-background);
+}

@@ -81,6 +81,7 @@ function buildUI() {
     addStopLoadingButton();
 
     addHideWatchedCheckbox();
+    addAgeCutoffSelect();
     addHideAllMenuButton();
     addChannelExceptionToggle();
     addSettingsButton();
@@ -544,7 +545,7 @@ function placeMarkAllNotice(notice) {
 // Undoes Video.hide()
 function unhideCard(item) {
     item.style.display = '';
-    item.classList.remove(HIDDEN_CLASS);
+    item.classList.remove(HIDDEN_CLASS, HIDDEN_CLASS + "-reserved");
     delete item.dataset.ybsHiddenReason;
     delete item.dataset.ybsHiddenVideo;
 }
@@ -690,6 +691,47 @@ function showNoLongerWatchedCards() {
         }
     }
     return shown;
+}
+
+function addAgeCutoffSelect() {
+    deleteOldButton(PREFIX + "age-cutoff");
+    if (!settings["settings.hide.older"]) {
+        return;
+    }
+    let select = document.createElement("select");
+    select.id = PREFIX + "age-cutoff";
+    select.setAttribute("aria-label", msg("settings_ageTitle"));
+    let choices = [[0, msg("settings_age0")], [1, msg("settings_age1")], [7, msg("settings_age7")],
+        [14, msg("settings_age14")], [30, msg("settings_age30")]];
+    for (let [days, label] of choices) {
+        let option = document.createElement("option");
+        option.value = String(days);
+        option.textContent = label;
+        select.appendChild(option);
+    }
+    select.value = String(feedAgeCutoff ?? settings["settings.hide.older.cutoff"]);
+    select.addEventListener("change", () => {
+        feedAgeCutoff = Number(select.value);
+        rejudgeAgeCards();
+        processSections();
+        removeWatchedAndAddButton();
+    });
+    addElementToMenuUI(select);
+}
+
+// A watched state can take precedence over age. Update both the reason and
+// reserved space on those cards even though vidQuery skips them.
+function rejudgeAgeCards() {
+    for (let item of document.querySelectorAll(hiddenVideoQuery())) {
+        let reason = item.dataset.ybsHiddenReason;
+        if ((reason === "older" || reason === "no-timestamp") && !isOnInactivePage(item)) {
+            if (isPlaylistSection(item)) {
+                unhideCard(item);
+            } else {
+                rejudgeCard(item);
+            }
+        }
+    }
 }
 
 function addHideWatchedCheckbox() {
@@ -1116,6 +1158,7 @@ function removeWatchedAndAddButton() {
     let els = document.querySelectorAll(vidQuery());
 
     let hiddenCount = 0;
+    let collapsedCount = 0;
 
     for (let item of els) {
         if (isPlaylistSection(item) || isOnInactivePage(item)) continue;
@@ -1126,6 +1169,9 @@ function removeWatchedAndAddButton() {
         } else if (vid.shouldHide()) {
             vid.hide();
             hiddenCount++;
+            if (item.style.display === 'none') {
+                collapsedCount++;
+            }
         }
 
         // does it already have any button?
@@ -1154,6 +1200,8 @@ function removeWatchedAndAddButton() {
     // if we hid any videos, see if sections need changing, or videos loading
     if (hiddenCount > 0) {
         processSections();
+    }
+    if (collapsedCount > 0) {
         loadMoreVideos();
     }
 }
