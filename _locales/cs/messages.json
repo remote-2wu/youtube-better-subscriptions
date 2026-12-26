@@ -11,6 +11,10 @@
     "message": "Ikona rozšíření",
     "description": "Alternative text of the extension's icon in the header of the settings and changelog pages."
   },
+  "subs_watchProgress": {
+    "message": "Průběh sledování",
+    "description": "Accessible label for the watched percentage bar below a video title."
+  },
   "subs_hideWatched": {
     "message": "Skrýt zhlédnuté",
     "description": "Label next to the switch in YouTube's header that hides watched videos. Keep it short: it sits in YouTube's header next to the search box."
@@ -410,6 +414,14 @@
   "settings_hideMostRelevantDesc": {
     "message": "Skrýt sekci Nejrelevantnější na stránce Odběry",
     "description": "Description of settings_hideMostRelevantTitle."
+  },
+  "settings_hideThumbnailsTitle": {
+    "message": "Skrýt náhledy videí",
+    "description": "Setting to hide video thumbnail images."
+  },
+  "settings_hideThumbnailsDesc": {
+    "message": "Skryje miniatury videí a vložené náhledy pro kompaktní zobrazení v podporovaných kanálech a seznamech videí.",
+    "description": "Description of settings_hideThumbnailsTitle."
   },
   "settings_hideShortsTitle": {
     "message": "Skrýt Shorts",

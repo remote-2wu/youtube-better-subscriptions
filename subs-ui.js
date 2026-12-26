@@ -1149,6 +1149,43 @@ function canAutoMarkWatched(vid) {
     return isWatchedOnYouTubeOnly(vid) && !isCardJustReused(vid.containingDiv);
 }
 
+// Mirror only numeric indicators. Leave YouTube's original overlay in the
+// collapsed link so it remains the source for watched and duration filters.
+function updateCompactIndicators(item, duration) {
+    const old = item.querySelector(".ybs-compact-indicators");
+    const heading = item.querySelector("h3");
+    const time = parseDurationSeconds(duration) === null ? "" : duration.trim();
+    const segment = item.querySelector(".ytThumbnailOverlayProgressBarHostWatchedProgressBarSegment, " +
+        "ytd-thumbnail-overlay-resume-playback-renderer #progress");
+    const width = segment?.style.width || "";
+    const percent = /^\d+(?:\.\d+)?%$/.test(width) ? Number(width.slice(0, -1)) : null;
+    const hasProgress = percent !== null && percent <= 100;
+    if (!heading || (!time && !hasProgress)) {
+        old?.remove();
+        return;
+    }
+    // Reused cards and late metadata are refreshed by the existing feed scan.
+    const state = time + "|" + (hasProgress ? width : "");
+    if (old && old.previousElementSibling === heading && old.dataset.state === state) return;
+    old?.remove();
+    const row = document.createElement("div");
+    row.className = "ybs-compact-indicators";
+    row.dataset.state = state;
+    if (time) {
+        const badge = document.createElement("span");
+        badge.textContent = time;
+        row.appendChild(badge);
+    }
+    if (hasProgress) {
+        const bar = document.createElement("progress");
+        bar.max = 100;
+        bar.value = percent;
+        bar.setAttribute("aria-label", msg("subs_watchProgress"));
+        row.appendChild(bar);
+    }
+    heading.after(row);
+}
+
 function removeWatchedAndAddButton() {
     log("Removing watched from feed and adding overlay");
 
@@ -1163,6 +1200,7 @@ function removeWatchedAndAddButton() {
     for (let item of els) {
         if (isPlaylistSection(item) || isOnInactivePage(item)) continue;
         let vid = new SubscriptionVideo(item);
+        if (document.documentElement.classList.contains("ybs-hide-thumbnails")) updateCompactIndicators(item, vid.videoDuration);
 
         if (canAutoMarkWatched(vid)) {
             vid.markWatched();
@@ -1249,6 +1287,7 @@ function processRenderedVideo(item) {
     }
 
     let vid = new SubscriptionVideo(item);
+    if (document.documentElement.classList.contains("ybs-hide-thumbnails")) updateCompactIndicators(item, vid.videoDuration);
 
     // not markWatched(): that applies every filter, and e.g. a missing duration badge would hide the
     // card as a premiere

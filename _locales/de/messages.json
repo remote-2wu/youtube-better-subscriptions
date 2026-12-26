@@ -11,6 +11,10 @@
     "message": "Erweiterungssymbol",
     "description": "Alternative text of the extension's icon in the header of the settings and changelog pages."
   },
+  "subs_watchProgress": {
+    "message": "Wiedergabefortschritt",
+    "description": "Accessible label for the watched percentage bar below a video title."
+  },
   "subs_hideWatched": {
     "message": "Gesehene ausblenden",
     "description": "Label next to the switch in YouTube's header that hides watched videos. Keep it short: it sits in YouTube's header next to the search box."
@@ -380,6 +384,14 @@
   "settings_hideMostRelevantDesc": {
     "message": "Blendet das Regal „Relevanteste“ im Abo-Feed aus",
     "description": "Description of settings_hideMostRelevantTitle."
+  },
+  "settings_hideThumbnailsTitle": {
+    "message": "Videovorschaubilder ausblenden",
+    "description": "Setting to hide video thumbnail images."
+  },
+  "settings_hideThumbnailsDesc": {
+    "message": "Blendet Videovorschaubilder und Inline-Vorschauen für eine kompakte Ansicht in unterstützten Feeds und Playlists aus.",
+    "description": "Description of settings_hideThumbnailsTitle."
   },
   "settings_hideShortsTitle": {
     "message": "Shorts ausblenden",

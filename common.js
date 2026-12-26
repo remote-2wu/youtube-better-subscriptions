@@ -14,6 +14,7 @@ const DEFAULT_SETTINGS = {
     "settings.hide.watched.support.playlist": true,
     "settings.hide.watched.auto.store": true,
     "settings.hide.premieres": false,
+    "settings.hide.thumbnails": false,
     "settings.hide.shorts": false,
     "settings.hide.lives": false,
     "settings.hide.members.only": false,

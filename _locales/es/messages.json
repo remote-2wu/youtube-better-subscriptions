@@ -11,6 +11,10 @@
     "message": "Icono de la extensión",
     "description": "Alternative text of the extension's icon in the header of the settings and changelog pages."
   },
+  "subs_watchProgress": {
+    "message": "Progreso de reproducción",
+    "description": "Accessible label for the watched percentage bar below a video title."
+  },
   "subs_hideWatched": {
     "message": "Ocultar vistos",
     "description": "Label next to the switch in YouTube's header that hides watched videos. Keep it short: it sits in YouTube's header next to the search box."
@@ -380,6 +384,14 @@
   "settings_hideMostRelevantDesc": {
     "message": "Oculta el estante «Más relevantes» del feed de suscripciones",
     "description": "Description of settings_hideMostRelevantTitle."
+  },
+  "settings_hideThumbnailsTitle": {
+    "message": "Ocultar miniaturas de vídeos",
+    "description": "Setting to hide video thumbnail images."
+  },
+  "settings_hideThumbnailsDesc": {
+    "message": "Oculta las miniaturas de vídeos y las vistas previas para compactar los feeds y las listas de reproducción compatibles.",
+    "description": "Description of settings_hideThumbnailsTitle."
   },
   "settings_hideShortsTitle": {
     "message": "Ocultar Shorts",

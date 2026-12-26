@@ -242,7 +242,8 @@ function onFeedMutations(records) {
                     }
                     continue;
                 }
-                if (node.nodeType !== 1 || node.classList.contains("subs-btn-container")) {
+                if (node.nodeType !== 1 || node.classList.contains("subs-btn-container")
+                        || node.classList.contains("ybs-compact-indicators")) {
                     continue;
                 }
                 // a new card, or content arriving in a card YouTube added earlier
@@ -293,8 +294,41 @@ function onFeedMutations(records) {
     }
 }
 
+// Keep this presentation preference independent of Hide Watched and card filtering.
+let thumbnailFeedActive = false;
+
+function updateThumbnailVisibility(refreshCards = false) {
+    const enabled = thumbnailFeedActive && settings["settings.hide.thumbnails"] === true;
+    const root = document.documentElement;
+    if (root.classList.contains("ybs-hide-thumbnails") === enabled) return;
+    root.classList.toggle("ybs-hide-thumbnails", enabled);
+    if (!enabled) {
+        document.querySelectorAll(".ybs-compact-indicators").forEach(row => row.remove());
+        return;
+    }
+    if (!refreshCards) return; // initSubs runs the normal feed scan
+    // Apply a live toggle without triggering any filter or watch-history operations.
+    for (const item of document.querySelectorAll(vidQuery())) {
+        if (!isPlaylistSection(item) && !isOnInactivePage(item)) {
+            updateCompactIndicators(item, getVideoDuration({containingDiv: item}));
+        }
+    }
+}
+
+// Settings saves also write the local cache (including after failed sync and
+// when settingsLoader reconciles a stale cache). Follow only this preference.
+brwsr.storage.onChanged.addListener((changes, area) => {
+    const change = area === "sync" ? changes[SETTINGS_KEY]
+        : area === "local" ? changes[SETTINGS_LOCAL_KEY] : null;
+    if (!change) return;
+    settings["settings.hide.thumbnails"] = change.newValue?.["settings.hide.thumbnails"] === true;
+    updateThumbnailVisibility(true);
+});
+
 async function initSubs() {
     log("Initializing subs page...");
+    thumbnailFeedActive = true;
+    updateThumbnailVisibility();
     const run = subsRun;
 
     await loadWatchedVideos();
@@ -434,6 +468,8 @@ document.addEventListener("ybs-page-channel", function () {
 
 function stopSubs() {
     log("Stopping subs page behaviour");
+    thumbnailFeedActive = false;
+    updateThumbnailVisibility();
     subsRun++;
 
     stopLayoutCheck();
