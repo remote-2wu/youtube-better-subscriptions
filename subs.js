@@ -204,6 +204,12 @@ function isOwnButtonChange(record) {
 // they may show another video now.
 function onFeedMutations(records) {
     try {
+        if ((hideShorts || hideMostRelevant) && records.some(record =>
+            record.type === "attributes"
+                ? record.attributeName === "is-shorts" || record.target.matches("ytd-browse")
+                : !record.target.parentElement?.closest("ytd-rich-item-renderer"))) {
+            updateSubscriptionShelves();
+        }
         let cards = new Set();
         // list-view sections aren't in FEED_CARD_QUERY, but the scan doesn't see them once hidden
         let cardQuery = FEED_CARD_QUERY + ", ." + HIDDEN_CLASS;
@@ -214,6 +220,7 @@ function onFeedMutations(records) {
                 continue;
             }
             if (record.type === "attributes") {
+                if (record.attributeName === "hidden" || record.attributeName === "is-shorts") continue;
                 // A new link, or a late publication label on a card the scan no longer sees.
                 if (record.attributeName === "aria-label" && !target.closest("." + HIDDEN_CLASS)) {
                     continue;
@@ -316,13 +323,40 @@ function updateThumbnailVisibility(refreshCards = false) {
 }
 
 // Settings saves also write the local cache (including after failed sync and
-// when settingsLoader reconciles a stale cache). Follow only this preference.
+// when settingsLoader reconciles a stale cache).
 brwsr.storage.onChanged.addListener((changes, area) => {
     const change = area === "sync" ? changes[SETTINGS_KEY]
         : area === "local" ? changes[SETTINGS_LOCAL_KEY] : null;
     if (!change) return;
     settings["settings.hide.thumbnails"] = change.newValue?.["settings.hide.thumbnails"] === true;
     updateThumbnailVisibility(true);
+
+    const shorts = change.newValue?.["settings.hide.shorts"] === true;
+    const relevant = change.newValue?.["settings.hide.most.relevant"] === true;
+    settings["settings.hide.shorts"] = shorts;
+    settings["settings.hide.most.relevant"] = relevant;
+    const shortsChanged = hideShorts !== shorts;
+    if (!shortsChanged && hideMostRelevant === relevant) return;
+    hideShorts = shorts;
+    hideMostRelevant = relevant;
+    if (!feedObserver || navigatingAway) return;
+    if (!shortsChanged) {
+        updateSubscriptionShelves();
+        hideEmptyShelves();
+        return;
+    }
+    if (!shorts) {
+        // The normal scan skips cards already hidden by the Shorts filter.
+        for (const item of document.querySelectorAll(hiddenVideoQuery())) {
+            if (item.dataset.ybsHiddenReason !== "shorts") continue;
+            if (isOnInactivePage(item) || !isVideoRendered(item) || isPlaylistSection(item)) {
+                unhideCard(item);
+            } else {
+                rejudgeCard(item);
+            }
+        }
+    }
+    removeWatchedAndAddButton();
 });
 
 async function initSubs() {
@@ -402,7 +436,7 @@ async function initSubs() {
     feedObserver = new MutationObserver(onFeedMutations);
     // href: YouTube can put another video in a card by changing only its links. Text: it can write a
     // duration into a badge that is already there (hidden cards only, see onFeedMutations).
-    let attributeFilter = ["href"];
+    let attributeFilter = ["href", "is-shorts", "hidden"];
     if (settings["settings.hide.older"] || settings["settings.hide.without.timestamp"]) {
         attributeFilter.push("aria-label");
     }

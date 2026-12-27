@@ -411,6 +411,7 @@ describe('Real YouTube DOM - Hide Logic', () => {
 describe('Real YouTube DOM - Most Relevant Section Hiding', () => {
     beforeEach(() => {
         document.body.innerHTML = fixtureHTML;
+        global.isSubscriptionsPage = () => true;
         global.hideMostRelevant = false;
         // Provide isYouTubeWatched stub (defined in subs.js, needed by removeWatchedAndAddButton)
         global.isYouTubeWatched = () => false;

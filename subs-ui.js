@@ -1218,20 +1218,7 @@ function removeWatchedAndAddButton() {
         }
     }
 
-    const gridElement = document.querySelector('ytd-two-column-browse-results-renderer ytd-rich-grid-renderer #contents');
-
-    // hide "Most Relevant" shelf if setting enabled
-    if (hideMostRelevant && gridElement) {
-        [...gridElement.querySelectorAll(':scope > ytd-rich-section-renderer')].forEach(section => {
-            const richShelf = section.querySelector(':scope > #content > ytd-rich-shelf-renderer:not([is-shorts])');
-            if (richShelf) {
-                section.style.display = 'none';
-                // hidden by the setting now, whatever hideEmptyShelves() found in it before
-                section.classList.remove(EMPTY_SHELF_HIDDEN_CLASS);
-            }
-        });
-    }
-
+    updateSubscriptionShelves();
     hideEmptyShelves();
     log("Removing watched from feed and adding overlay... Done");
 
@@ -1241,6 +1228,58 @@ function removeWatchedAndAddButton() {
     }
     if (collapsedCount > 0) {
         loadMoreVideos();
+    }
+}
+
+// Keep setting-owned hides separate from empty shelves and YouTube's own display state.
+// Track detached sections too, so a later reuse on another page starts clean.
+const filteredShelves = new Map();
+const relevantTitles = new Set(["most relevant", "nejrelevantnější", "relevanteste", "más relevantes"]);
+
+function updateSubscriptionShelves(clear = false) {
+    const next = new Set();
+    if (!clear && isSubscriptionsPage() && (hideShorts || hideMostRelevant)) {
+        const selector = "ytd-rich-grid-renderer > #contents > ytd-rich-section-renderer";
+        for (const section of document.querySelectorAll(selector)) {
+            if (isOnInactivePage(section)) continue;
+            const shelves = section.querySelectorAll(":scope > #content > ytd-rich-shelf-renderer, :scope > ytd-rich-shelf-renderer");
+            if (shelves.length !== 1) continue;
+            const shelf = shelves[0];
+            // A reused wrapper may still contain the old shelf alongside new content.
+            if ([...section.querySelectorAll("ytd-rich-item-renderer, ytd-video-renderer")]
+                .some(card => !shelf.contains(card))) continue;
+
+            // Only read shelf headings, never a video title or a generic expansion button.
+            const header = shelf.querySelector("#rich-shelf-header-container, #rich-shelf-header, #header");
+            const heading = header?.querySelector("#title") || header?.querySelector("h2")
+                || shelf.querySelector(":scope > #title, :scope > #dismissible > #title, :scope > h2");
+            const title = heading && !heading.closest("ytd-rich-item-renderer, ytd-video-renderer")
+                ? heading.textContent.trim().replace(/\s+/g, " ").toLowerCase() : "";
+            const shorts = shelf.hasAttribute("is-shorts") || title === "shorts";
+            if (shorts ? hideShorts : hideMostRelevant && relevantTitles.has(title)) {
+                next.add(section);
+            }
+        }
+    }
+
+    for (const [section, previous] of filteredShelves) {
+        if (next.has(section)) continue;
+        if (section.style.display === "none" && section.style.getPropertyPriority("display") === "important") {
+            section.style.setProperty("display", previous.value, previous.priority);
+        }
+        filteredShelves.delete(section);
+    }
+    for (const section of next) {
+        if (section.classList.contains(EMPTY_SHELF_HIDDEN_CLASS)) {
+            section.classList.remove(EMPTY_SHELF_HIDDEN_CLASS);
+            section.style.display = "";
+        }
+        if (section.style.display === "none") continue;
+        filteredShelves.set(section, {
+            value: section.style.display,
+            priority: section.style.getPropertyPriority("display")
+        });
+        section.style.setProperty("display", "none", "important");
     }
 }
 
@@ -1347,6 +1386,7 @@ function restoreControlsAfterAbortedNavigation() {
 }
 
 function removeUI() {
+    updateSubscriptionShelves(true);
     navigatingAway = false;
     removedOnNavigateStart = false;
     addedElems.forEach((elem) => {

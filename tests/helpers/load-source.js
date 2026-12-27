@@ -521,6 +521,7 @@ function loadSubsUI() {
     global.rejudgeCard = context.rejudgeCard;
     global.hiddenCardChanged = context.hiddenCardChanged;
     global.showNoLongerWatchedCards = context.showNoLongerWatchedCards;
+    global.updateSubscriptionShelves = context.updateSubscriptionShelves;
     global.hideEmptyShelves = context.hideEmptyShelves;
 
     return context;
